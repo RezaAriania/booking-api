@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Service {
+  id          Int      @id @default(autoincrement())
+  name        String
+  price       Int      
+  duration    Int      // 👈 Duration in minutes (e.g., 30)
+  description String?  // 👈 Optional details
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+
