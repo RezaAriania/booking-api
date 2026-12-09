@@ -85,6 +85,25 @@ npm run dev
 
 The API will be available at http://localhost:3000.
 
+---
+
+## 🔄 Data Flow & Architecture
+
+The following diagram illustrates the request lifecycle and separation of concerns within the application:
+
+```mermaid
+graph TD
+    Client[Client / API Request] -->|HTTP| Routes[Routes]
+    Routes -->|Maps to| Controllers[Controllers]
+    Controllers -->|Validates with Zod &| Pass[Passes Data]
+    Pass -->|Calls| Services[Services / Business Logic]
+    Services -->|Calls| Repos[Repositories / Data Access]
+    Repos -->|Prisma ORM| DB[(PostgreSQL Database)]
+    
+    style Client fill:#f9f9f9,stroke:#333,stroke-width:2px
+    style DB fill:#336791,stroke:#333,stroke-width:2px,color:#fff
+```
+
 ## 📡 API Endpoints
 
 Services
