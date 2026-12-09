@@ -89,20 +89,46 @@ The API will be available at http://localhost:3000.
 
 ## 🔄 Data Flow & Architecture
 
-The following diagram illustrates the request lifecycle and separation of concerns within the application:
+## 🔄 Data Flow & Architecture
+
+The following diagram illustrates the request lifecycle and the separation of concerns within the application, following Clean Architecture principles.
+
+Each layer has a specific responsibility, keeping business logic independent of HTTP concerns and database implementation details. 
+*(Dependency Injection is handled via `container.ts` files, decoupling the Services from specific database implementations).*
 
 ```mermaid
 graph TD
-    Client[Client / API Request] -->|HTTP| Routes[Routes]
-    Routes -->|Maps to| Controllers[Controllers]
-    Controllers -->|Validates with Zod &| Pass[Passes Data]
-    Pass -->|Calls| Services[Services / Business Logic]
-    Services -->|Calls| Repos[Repositories / Data Access]
-    Repos -->|Prisma ORM| DB[(PostgreSQL Database)]
-    
+    Client[Client / API Request]
+
+    Routes[Routes]
+    Controllers[Controllers]
+    Validation[Zod Validation]
+    Services[Services / Business Logic]
+    Repositories[Repositories / Data Access]
+    Prisma[Prisma ORM]
+    DB[(PostgreSQL Database)]
+
+    %% Request Flow
+    Client -->|HTTP Request| Routes
+    Routes --> Controllers
+    Controllers -->|Validate Input| Validation
+    Validation -->|Validated Data| Services
+    Services -->|Business Operations| Repositories
+    Repositories --> Prisma
+    Prisma --> DB
+
+    %% Response Flow
+    DB -->|Query Results| Prisma
+    Prisma --> Repositories
+    Repositories --> Services
+    Services -->|Result| Controllers
+    Controllers -->|HTTP Response| Client
+
     style Client fill:#f9f9f9,stroke:#333,stroke-width:2px
     style DB fill:#336791,stroke:#333,stroke-width:2px,color:#fff
 ```
+
+
 
 ## 📡 API Endpoints
 
