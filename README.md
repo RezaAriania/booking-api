@@ -85,7 +85,7 @@ npm run dev
 
 The API will be available at http://localhost:3000.
 
-# 📡 API Endpoints
+## 📡 API Endpoints
 
 Services
 
@@ -108,12 +108,12 @@ Services
 }
 ```
 
-# 🗺️ Roadmap (Upcoming Features)
+## 🗺️ Roadmap (Upcoming Features)
 
-□ Authentication & Authorization: JWT-based authentication with user roles (Admin, Provider, Customer).
-□ Appointments Module: Booking logic with time-slot conflict checking.
-□ Automated Testing: Comprehensive unit and integration tests using Jest and Supertest.
-□ API Documentation: Swagger/OpenAPI integration.
+- [ ] **Authentication & Authorization**: JWT-based authentication with user roles (Admin, Provider, Customer).
+- [ ] **Appointments Module**: Booking logic with time-slot conflict checking.
+- [ ] **Automated Testing**: Comprehensive unit and integration tests using Jest and Supertest.
+- [ ] **API Documentation**: Swagger/OpenAPI integration.
 
 
 
