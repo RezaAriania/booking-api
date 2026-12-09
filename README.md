@@ -49,11 +49,8 @@ git clone https://github.com/RezaAriania/booking-api.git
 cd booking-api
 npm install
 
-
 2. Environment Variables
 Create a .env file in the root directory and add the following:
-PORT=3000
-DATABASE_URL="postgresql://admin:adminpassword@127.0.0.1:5432/booking_db?schema=public"
 
 3. Start the Database
 Run PostgreSQL in a Docker container:
@@ -69,7 +66,6 @@ Run the application in development mode:
 npm run dev
 
 The API will be available at http://localhost:3000.
-
 
 📡 API Endpoints
 Services
@@ -87,6 +83,7 @@ Example POST request body:
   "duration": 30,
   "description": "Classic haircut"
 }
+
 
 🗺️ Roadmap (Upcoming Features)
 □ Authentication & Authorization: JWT-based authentication with user roles (Admin, Provider, Customer).
