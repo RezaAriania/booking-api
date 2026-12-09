@@ -17,23 +17,23 @@ This project is built using **Clean Architecture** principles, ensuring separati
 
 This project uses a modular, layered architecture (inspired by NestJS) to keep the codebase clean and scalable:
 
-*   **Routes & Controllers**: Handle HTTP requests, validate input using `Zod`, and send responses.
-*   **Services**: Contain the core business logic and are completely decoupled from HTTP.
-*   **Repositories**: Handle database operations (Data Access Layer) using `Prisma ORM`.
-*   **Dependency Injection**: Wired together in `container.ts` files, making it easy to mock the database for unit testing or switch database providers.
-*   **Centralized Error Handling**: Custom error classes (`NotFoundError`, `ValidationError`) are mapped to proper HTTP status codes in a global middleware.
+* **Routes & Controllers**: Handle HTTP requests, validate input using `Zod`, and send responses.
+* **Services**: Contain the core business logic and are completely decoupled from HTTP.
+* **Repositories**: Handle database operations (Data Access Layer) using `Prisma ORM`.
+* **Dependency Injection**: Wired together in `container.ts` files, making it easy to mock the database for unit testing or switch database providers.
+* **Centralized Error Handling**: Custom error classes (`NotFoundError`, `ValidationError`) are mapped to proper HTTP status codes in a global middleware.
 
 ---
 
 ## 🚀 Tech Stack
 
-*   **Runtime**: Node.js
-*   **Language**: TypeScript (Strict mode)
-*   **Framework**: Express.js
-*   **Database**: PostgreSQL (via Docker)
-*   **ORM**: Prisma
-*   **Validation**: Zod
-*   **DevOps**: Docker & Docker Compose
+* **Runtime**: Node.js
+* **Language**: TypeScript (Strict mode)
+* **Framework**: Express.js
+* **Database**: PostgreSQL (via Docker)
+* **ORM**: Prisma
+* **Validation**: Zod
+* **DevOps**: Docker & Docker Compose
 
 ---
 
@@ -48,49 +48,3 @@ Clone the repository and install dependencies:
 git clone https://github.com/RezaAriania/booking-api.git
 cd booking-api
 npm install
-
- 2. Environment Variables
-Create a .env file in the root directory and add the following:
-PORT=3000
-DATABASE_URL="postgresql://admin:adminpassword@127.0.0.1:5432/booking_db?schema=public"
-
-3. Start the Database
-Run PostgreSQL in a Docker container:
-docker compose up -d
-
-4. Run Database Migrations
-Generate the Prisma client and apply migrations:
-npx prisma generate
-npx prisma migrate dev
-
-5. Start the Server
-Run the application in development mode:
-npm run dev
-
-The API will be available at http://localhost:3000.
-
-
-📡 API Endpoints
-Services
-Method	Endpoint	Description
-GET	/services	Get a list of all services
-GET	/services/:id	Get details of a specific service
-POST	/services	Create a new service
-PATCH	/services/:id	Update an existing service
-DELETE	/services/:id	Delete a service
-
-Example POST request body:
-{
-  "name": "Haircut",
-  "price": 25,
-  "duration": 30,
-  "description": "Classic haircut"
-}
-
-
-🗺️ Roadmap (Upcoming Features)
-□ Authentication & Authorization: JWT-based authentication with user roles (Admin, Provider, Customer).
-□ Appointments Module: Booking logic with time-slot conflict checking.
-□ Automated Testing: Comprehensive unit and integration tests using Jest and Supertest.
-□ API Documentation: Swagger/OpenAPI integration.
-
