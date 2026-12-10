@@ -153,9 +153,19 @@ Services
 }
 ```
 
+### Authentication
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| **POST** | `/auth/register` | Register a new user |
+| **POST** | `/auth/login` | Login and receive a JWT token |
+
+> **Note:** Endpoints for creating, updating, and deleting services are protected. You must include the JWT token in the `Authorization` header as `Bearer <token>`.
+
+
 ## 🗺️ Roadmap (Upcoming Features)
 
-- [ ] **Authentication & Authorization**: JWT-based authentication with user roles (Admin, Provider, Customer).
+- [x] **Authentication & Authorization**: JWT-based authentication with user roles (Admin, Provider, Customer).
 - [ ] **Appointments Module**: Booking logic with time-slot conflict checking.
 - [ ] **Automated Testing**: Comprehensive unit and integration tests using Jest and Supertest.
 - [ ] **API Documentation**: Swagger/OpenAPI integration.
