@@ -1,6 +1,7 @@
 import express from 'express';
 import { errorHandler } from './middlewares/errorHandler';
 import { servicesRouter } from './modules/services/services.routes';
+import { authRouter } from './modules/auth/auth.routes';
 
 export const app = express();
 
@@ -13,6 +14,7 @@ app.get('/health', (_req, res) => {
 });
 
 // Mount the products router at the /products path
+app.use('/auth', authRouter);
 app.use('/services', servicesRouter);
 
 
