@@ -7,24 +7,51 @@ datasource db {
   provider = "postgresql"
 }
 
-model Service {
-  id          Int      @id @default(autoincrement())
-  name        String
-  price       Int      
-  duration    Int      // 👈 Duration in minutes (e.g., 30)
-  description String?  // 👈 Optional details
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+
+enum AppointmentStatus {
+  BOOKED
+  CANCELLED
+  COMPLETED
 }
+
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  password  String   // It is stored as a hash. 
-  role      String   @default("CUSTOMER") // ADMIN, PROVIDER, CUSTOMER
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  password     String
+  role         String        @default("CUSTOMER")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  appointments Appointment[]
 }
 
+model Service {
+  id           Int           @id @default(autoincrement())
+  name         String
+  price        Int      
+  duration     Int           @default(30)      // 👈 Duration in minutes (e.g., 30)
+  description  String?                         // 👈 Optional details
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  appointments Appointment[]                   // 👈 Each user can have multiple appointments.
+}
 
+model Appointment {
+  id          Int               @id @default(autoincrement())
+  startTime   DateTime          @db.Timestamptz(3) // 👈 Change Timezone
+  endTime     DateTime          @db.Timestamptz(3) // 👈 Change Timezone
+  status      AppointmentStatus @default(BOOKED)   // 👈 Using Enums
+  
+  userId      Int
+  serviceId   Int
+  user        User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  service     Service           @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  // 👇 Adding indexes for high speed
+  @@index([serviceId, status, startTime, endTime])
+  @@index([userId, startTime])
+}
