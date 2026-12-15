@@ -1,8 +1,7 @@
 node_modules/
 dist/
 .env
+coverage/
+src/generated/
 *.log
 .DS_Store
-/src/generated/
-
-
