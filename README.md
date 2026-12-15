@@ -157,7 +157,7 @@ The API will be available at http://localhost:3000.
 ### Services:
 
 | Method | Endpoint | Auth | Description |
-|--------|----------|-------------|
+|--------|----------|-------------|-------------|
 | GET | `/services` | Public | Get a list of all services |
 | GET | `/services/:id` | Public | Get details of a specific service |
 | POST | `/services` | Protected | Create a new service |
@@ -206,19 +206,19 @@ The API will be available at http://localhost:3000.
 
 The project includes unit tests (Services with mocked repositories) and integration tests (HTTP endpoints with Supertest).
 
-# Run all tests
+#### Run all tests
 
 ```bash
 npm test
 ```
 
-# Watch mode
+#### Watch mode
 
 ```bash
 npm run test:watch
 ```
 
-# Coverage report
+#### Coverage report
 
 ```bash
 npm run test:coverage
