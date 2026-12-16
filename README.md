@@ -166,7 +166,7 @@ The API will be available at http://localhost:3000.
 
 > **Note:** Endpoints for creating, updating, and deleting services are protected. You must include the JWT token in the `Authorization` header as `Bearer <token>`.
 
-# Example POST request body:
+### Example POST request body:
 
 ```json
 {
@@ -192,7 +192,7 @@ The API will be available at http://localhost:3000.
 | GET | `/appointments/my?page=1` | Protected | Update an existing service |
 
 
-# Example POST /appointments body:
+### Example POST /appointments body:
 
 ```json
 {
