@@ -12,6 +12,7 @@ enum AppointmentStatus {
   BOOKED
   CANCELLED
   COMPLETED
+  NO_SHOW
 }
 
 
@@ -39,15 +40,18 @@ model Service {
 
 model Appointment {
   id          Int               @id @default(autoincrement())
-  startTime   DateTime          @db.Timestamptz(3) // 👈 Change Timezone
-  endTime     DateTime          @db.Timestamptz(3) // 👈 Change Timezone
-  status      AppointmentStatus @default(BOOKED)   // 👈 Using Enums
-  
+  startTime   DateTime          @db.Timestamptz(3)
+  endTime     DateTime          @db.Timestamptz(3)
+  status      AppointmentStatus @default(BOOKED)
+
   userId      Int
   serviceId   Int
   user        User              @relation(fields: [userId], references: [id], onDelete: Restrict)
   service     Service           @relation(fields: [serviceId], references: [id], onDelete: Restrict)
-  
+
+  completedAt DateTime?
+  cancelledAt DateTime?
+
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 
@@ -55,3 +59,5 @@ model Appointment {
   @@index([serviceId, status, startTime, endTime])
   @@index([userId, startTime])
 }
+
+
