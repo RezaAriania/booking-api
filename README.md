@@ -73,29 +73,62 @@ graph TD
 * **Validation**: Zod
 * **Authentication**: JWT + bcrypt
 * **Testing**: Jest + Supertest
-* **DevOps**: Docker & Docker Compose
+* **DevOps**: Docker & Docker Compose (multi-stage build)
 
 ---
 
 ## 🛡️ Key Engineering Highlights
-Authentication & Authorization: Password hashing with bcrypt, JWT-based authentication, and authGuard middleware protecting write routes.
+* **Authentication & Authorization**: Password hashing with `bcrypt`, `JWT-based authentication`, `authGuard` middleware, and `roleGuard` (RBAC) restricting completion to STAFF / ADMIN.
 
-Race Condition Protection (Concurrency): Prevents double-booking under concurrent requests using a PostgreSQL EXCLUDE USING GIST exclusion constraint combined with application-level overlap checks.
+* **Race Condition Protection (Concurrency)**: Prevents double-booking under concurrent requests using a `PostgreSQL EXCLUDE USING GIST` exclusion constraint combined with application-level overlap checks.
 
-Smart Database Error Mapping: Custom error handler distinguishes between time-slot conflicts (TIME_CONFLICT), unique constraint violations (UNIQUE_CONFLICT), and foreign-key errors without leaking raw database internals.
+* **Atomic Status Transitions**: Cancel/complete operations use conditional atomic updates (`updateMany` with `status = BOOKED`) to prevent concurrent double-transitions.
 
-Business Rules Validation: Rejects appointments in the past, validates service duration, enforces working hours (09:00–18:00 UTC), and automatically calculates endTime from service duration.
+* **Smart Database Error Mapping**: Custom error handler distinguishes between time-slot conflicts (TIME_CONFLICT), unique constraint violations (UNIQUE_CONFLICT), and foreign-key errors without leaking raw database internals.
 
-Pagination & Ordering: User appointments are ordered chronologically and paginated (?page=1).
+* **Business Rules Validation**: Rejects appointments in the past, validates service duration, enforces working hours (09:00–18:00 UTC), and automatically calculates endTime from service duration.
+
+* **Accurate Appointment Lifecycle**: `COMPLETED` is never inferred from elapsed time; it is explicitly confirmed by staff/admin. Derived `isPast` is computed on read for UI clarity, and `completedAt` / `cancelledAt` timestamps are recorded.
+
+* **Pagination & Ordering**: User appointments are ordered chronologically and paginated (?page=1).
+
+* **Dockerized**: Multi-stage Dockerfile with healthcheck-aware startup order and automatic Prisma migrations on container start.
 
 
-## ⚙️ Getting Started
+
+## ⚙️ Quick Start (Docker)
+The easiest way to run the entire stack (API + PostgreSQL + migrations) is with Docker Compose:
+
+```bash
+git clone https://github.com/RezaAriania/booking-api.git
+cd booking-api
+docker compose up --build -d
+```
+The API will be available at http://localhost:3000.
+
+
+Verify the health endpoint:
+
+```bash
+curl http://localhost:3000/health
+```
+
+Useful commands:
+
+```bash
+docker compose logs -f api   # follow API logs
+docker compose down          # stop everything
+```
+
+
+## 🛠️ Local Development (without Docker for the API)
 
 ### Prerequisites
 Make sure you have **Node.js** (v20+) and **Docker** installed on your machine.
 
 ### 1. Installation
 Clone the repository and install dependencies:
+
 ```bash
 git clone https://github.com/RezaAriania/booking-api.git
 cd booking-api
@@ -106,8 +139,9 @@ npm install
 Create a `.env` file in the root directory and add the following:
 
 ```env
+DATABASE_URL="postgresql://admin:adminpassword@localhost:5432/booking_db?schema=public"
 PORT=3000
-DATABASE_URL="postgresql://admin:adminpassword@127.0.0.1:5432/booking_db?schema=public"
+JWT_SECRET="super_secret_key_change_in_production"
 ```
 
 ### 3. Start the Database
@@ -115,16 +149,21 @@ DATABASE_URL="postgresql://admin:adminpassword@127.0.0.1:5432/booking_db?schema=
 Run PostgreSQL in a Docker container:
 
 ```bash
-docker compose up -d
+docker compose up -d db
 ```
 
 ### 4. Run Database Migrations
 
 Generate the Prisma client and apply migrations (includes the btree_gist exclusion constraint for race-condition protection):
 
+#### Development
 ```bash
-npx prisma generate
 npx prisma migrate dev
+npx prisma generate
+```
+#### Production
+```bash
+npx prisma migrate deploy
 ```
 
 ### 5. Start the Server
@@ -154,6 +193,14 @@ The API will be available at http://localhost:3000.
 | POST | `/auth/register` | Register a new user |
 | POST | `/auth/login` | Login and receive a JWT token |
 
+**Example POST `/appointments` body:**
+```json
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+
 ### Services:
 
 | Method | Endpoint | Auth | Description |
@@ -166,8 +213,7 @@ The API will be available at http://localhost:3000.
 
 > **Note:** Endpoints for creating, updating, and deleting services are protected. You must include the JWT token in the `Authorization` header as `Bearer <token>`.
 
-### Example POST request body:
-
+### Example POST /services body:
 ```json
 {
   "name": "Haircut",
@@ -177,32 +223,29 @@ The API will be available at http://localhost:3000.
 }
 ```
 
-<!-- ### Authentication -->
+### Appointments (Protected)
 
-<!-- | Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| **POST** | `/auth/register` | Register a new user |
-| **POST** | `/auth/login` | Login and receive a JWT token | -->
+| Method | Endpoint | Access | Description |
+|--------|----------|-------------|-------------|
+| **POST** | `/appointments` | Authenticated | Book a new appointment |
+| **GET** | `/appointments/my?page=1` | Authenticated | Get current user's appointments (paginated, ordered by startTime) |
+| **GET** | `/appointments/:id` | Owner only | Get a specific appointment by ID |
+| **PATCH** | `/appointments/:id/cancel` | Owner only | Cancel a booked appointment |
+| **PATCH** | `/appointments/:id/reschedule` | Owner only | Reschedule a booked appointment |
+| **PATCH** | `/appointments/:id/complete` | STAFF / ADMIN | Mark an ended appointment as completed |
 
-### Appointments (Protected):
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/appointments` | Protected | Create a new service |
-| GET | `/appointments/my?page=1` | Protected | Update an existing service |
-
-
-### Example POST /appointments body:
-
+**Example POST `/appointments` body:**
 ```json
 {
   "serviceId": 1,
   "startTime": "2026-12-25T10:00:00.000Z"
 }
 ```
-> **Note:** Note: Protected routes require the header Authorization: Bearer <JWT_TOKEN>.
+Appointment lifecycle statuses: BOOKED → COMPLETED / CANCELLED / NO_SHOW
 
-### 🧪 Running Tests
+**Note:** Protected routes require the header Authorization: Bearer <JWT_TOKEN>. Responses include a derived isPast boolean so clients can distinguish past time slots from truly completed appointments.
+
+## 🧪 Running Tests
 
 The project includes unit tests (Services with mocked repositories) and integration tests (HTTP endpoints with Supertest).
 
@@ -224,18 +267,19 @@ npm run test:watch
 npm run test:coverage
 ```
 
-## 🗺️ Roadmap (Upcoming Features)
 
-- [x] **Clean Architecture Setup**: TypeScript, Express, Prisma, Docker, centralized error handling. 
-- [x] **Authentication & Authorization**: JWT-based authentication with bcrypt and authGuard middleware.
+## 🗺️ Roadmap
+
+- [x] **Clean Architecture Setup**: TypeScript, Express, Prisma, Docker, centralized error handling.
+- [x] **Authentication & Authorization**: JWT-based authentication with `bcrypt`, `authGuard`, and `roleGuard` (RBAC).
 - [x] **Services Module**: Full CRUD with Zod validation.
-- [x] **Appointments Module**: Booking logic with time-slot conflict checking, working-hours validation, pagination, and Race Condition protection.
+- [x] **Appointments Module**: Booking, time-slot conflict checking, working-hours validation, pagination, and Race Condition protection.
+- [x] **Appointment Lifecycle**: Cancel, reschedule, complete (staff/admin), derived `isPast`, and status timestamps.
 - [x] **Automated Testing**: Jest unit tests and Supertest integration tests.
-- [ ] **Cancel & Reschedule Appointments**: Endpoints for cancelling and rescheduling with ownership checks.
-- [ ] **Expanded Test Coverage**: Tests for Auth, Services, and ErrorHandler edge cases.
-- [ ] **API Documentation**: Swagger/OpenAPI integration.
+- [x] **Dockerization**:  Multi-stage Dockerfile, Docker Compose with healthcheck and automatic migrations.
+- [ ] **Expanded Coverage**: Tests for `services` module and `authGuard`.
+- [ ] **API Documentation**: Swagger / OpenAPI integration.
+- [ ] **CI/CD**: GitHub Actions pipeline for lint, test, and build.
 - [ ] **Staff / Resource Management**: Multi-provider scheduling support.
 - [ ] **Business Hours Module**: Configurable working hours per business.
-
-
-
+- [ ] **Scheduled Jobs**: Cron-based detection of no-show / pending appointments.
