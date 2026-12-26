@@ -11,6 +11,7 @@ This project is built using **Clean Architecture** principles, ensuring separati
 ![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=Prisma&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Jest](https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white)
+![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
 
 ---
 
@@ -74,6 +75,7 @@ graph TD
 * **Authentication**: JWT + bcrypt
 * **Testing**: Jest + Supertest
 * **DevOps**: Docker & Docker Compose (multi-stage build)
+* **API Documentation**: Swagger / OpenAPI 3.0 (via `swagger-jsdoc` + `swagger-ui-express`)
 
 ---
 
@@ -94,6 +96,7 @@ graph TD
 
 * **Dockerized**: Multi-stage Dockerfile with healthcheck-aware startup order and automatic Prisma migrations on container start.
 
+* **Interactive API Documentation**: Swagger/OpenAPI 3.0 spec generated from JSDoc annotations in route files, served at `/api-docs` with JWT authorization persistence.
 
 
 ## ⚙️ Quick Start (Docker)
@@ -112,6 +115,12 @@ Verify the health endpoint:
 ```bash
 curl http://localhost:3000/health
 ```
+
+Open the interactive API documentation:
+
+👉 **http://localhost:3000/api-docs**
+
+The Swagger UI lets you explore and test every endpoint directly from the browser (including JWT authentication via the **Authorize** button).
 
 Useful commands:
 
@@ -267,6 +276,25 @@ npm run test:watch
 npm run test:coverage
 ```
 
+## 📖 API Documentation (Swagger)
+
+Interactive OpenAPI documentation is available at:
+
+**http://localhost:3000/api-docs**
+
+### Testing protected endpoints
+
+1. Call `POST /auth/login` and copy the returned `token`.
+2. Click **Authorize** (top-right) and paste the token.
+3. All protected endpoints can now be called directly from the UI.
+
+> The `complete` endpoint requires a `STAFF` or `ADMIN` role. Newly registered users default to `CUSTOMER`; for local testing, promote a user with:
+>
+> ```bash
+> docker compose exec db psql -U admin -d booking_db \
+>   -c "UPDATE \"User\" SET role='ADMIN' WHERE email='admin@test.com';"
+> ```
+
 
 ## 🗺️ Roadmap
 
@@ -277,8 +305,8 @@ npm run test:coverage
 - [x] **Appointment Lifecycle**: Cancel, reschedule, complete (staff/admin), derived `isPast`, and status timestamps.
 - [x] **Automated Testing**: Jest unit tests and Supertest integration tests.
 - [x] **Dockerization**:  Multi-stage Dockerfile, Docker Compose with healthcheck and automatic migrations.
+- [x] **API Documentation**: Swagger / OpenAPI integration at `/api-docs`.
 - [ ] **Expanded Coverage**: Tests for `services` module and `authGuard`.
-- [ ] **API Documentation**: Swagger / OpenAPI integration.
 - [ ] **CI/CD**: GitHub Actions pipeline for lint, test, and build.
 - [ ] **Staff / Resource Management**: Multi-provider scheduling support.
 - [ ] **Business Hours Module**: Configurable working hours per business.

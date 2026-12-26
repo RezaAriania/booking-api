@@ -1,17 +1,40 @@
 import express from 'express';
+import swaggerUi from 'swagger-ui-express';
 import { errorHandler } from './middlewares/errorHandler';
 import { servicesRouter } from './modules/services/services.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { appointmentsRouter } from './modules/appointments/appointments.routes';
+import { swaggerSpec } from './config/swagger';
+
 
 export const app = express();
 
 // Middleware to parse request bodies as JSON
 app.use(express.json());
 
+// Serve Swagger UI for API documentation
+app.use(
+  '/api-docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec, {
+    swaggerOptions: { persistAuthorization: true },
+  }),
+);
+
+/**
+ * @openapi
+ * /health:
+ *   get:
+ *     tags: [Health]
+ *     summary: Health check
+ *     responses:
+ *       200:
+ *         description: API is healthy
+ */
+
 // Example route to ensure the server is working
 app.get('/health', (_req, res) => {
-    res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
 // Mounting routers for different modules
