@@ -12,7 +12,7 @@ This project is built using **Clean Architecture** principles, ensuring separati
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Jest](https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white)
 ![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
-![CI](https://github.com/RezaAriania/booking-api/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/RezaAriania/booking-api/actions/workflows/ci.yml/badge.svg)](https://github.com/RezaAriania/booking-api/actions/workflows/ci.yml)
 
 ---
 
@@ -77,6 +77,7 @@ graph TD
 * **Testing**: Jest + Supertest
 * **DevOps**: Docker & Docker Compose (multi-stage build)
 * **API Documentation**: Swagger / OpenAPI 3.0 (via `swagger-jsdoc` + `swagger-ui-express`)
+* **CI/CD**: GitHub Actions (lint, typecheck, test with PostgreSQL service, build)
 
 ---
 
@@ -297,6 +298,21 @@ Interactive OpenAPI documentation is available at:
 > ```
 
 
+## ⚙️ Continuous Integration
+
+Every push and pull request targeting `main` runs the GitHub Actions pipeline:
+
+| Job | What it does |
+| :--- | :--- |
+| **Lint** | Runs ESLint on all TypeScript files |
+| **Type Check** | Runs `tsc --noEmit` after generating the Prisma client |
+| **Test** | Spins up a PostgreSQL service container, applies migrations, runs Jest with coverage |
+| **Build** | Verifies the project compiles with `npm run build` |
+
+Workflow file: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+
+
+
 ## 🗺️ Roadmap
 
 - [x] **Clean Architecture Setup**: TypeScript, Express, Prisma, Docker, centralized error handling.
@@ -307,8 +323,8 @@ Interactive OpenAPI documentation is available at:
 - [x] **Automated Testing**: Jest unit tests and Supertest integration tests.
 - [x] **Dockerization**:  Multi-stage Dockerfile, Docker Compose with healthcheck and automatic migrations.
 - [x] **API Documentation**: Swagger / OpenAPI integration at `/api-docs`.
+- [x] **CI/CD**: GitHub Actions pipeline for lint, typecheck, test (with PostgreSQL service), and build.
 - [ ] **Expanded Coverage**: Tests for `services` module and `authGuard`.
-- [ ] **CI/CD**: GitHub Actions pipeline for lint, test, and build.
 - [ ] **Staff / Resource Management**: Multi-provider scheduling support.
 - [ ] **Business Hours Module**: Configurable working hours per business.
 - [ ] **Scheduled Jobs**: Cron-based detection of no-show / pending appointments.
