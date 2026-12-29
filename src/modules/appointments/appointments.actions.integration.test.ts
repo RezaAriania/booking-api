@@ -1,3 +1,4 @@
+import type { Request, Response, NextFunction } from 'express';
 import request from 'supertest';
 import { app } from '../../app';
 import { prisma } from '../../config/prisma';
@@ -15,16 +16,25 @@ jest.mock('../../config/prisma', () => ({
     service: {
       findUnique: jest.fn(),
     },
+    user: {
+      findUnique: jest.fn(),
+    },
   },
 }));
 
-// We mock `authGuard`, but the actual `roleGuard` is executed to test RBAC.
 jest.mock('../../middlewares/authGuard', () => ({
-  authGuard: (req: any, _res: any, next: any) => {
+  authGuard: (
+    req: Request & { user?: { id: number; email: string; role: string } },
+    _res: Response,
+    next: NextFunction,
+  ) => {
+    const headerRole = req.headers['x-test-role'];
+    const role = typeof headerRole === 'string' ? headerRole : 'CUSTOMER';
+
     req.user = {
       id: 1,
       email: 'test@test.com',
-      role: (req.headers['x-test-role'] as string) || 'CUSTOMER',
+      role,
     };
     next();
   },

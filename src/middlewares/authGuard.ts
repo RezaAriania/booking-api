@@ -35,7 +35,8 @@ export function authGuard(req: AuthRequest, _res: Response, next: NextFunction) 
     // 4. Adding the user information to the request object so that it can be accessed in the controllers
     req.user = decoded;
     next();
-  } catch (error) {
-    return next(new AppError('Unauthorized: Invalid token', 401, 'INVALID_TOKEN'));
+  } catch  {
+      return next(new AppError('Unauthorized: Invalid token', 401, 'INVALID_TOKEN'));
   }
 }
+

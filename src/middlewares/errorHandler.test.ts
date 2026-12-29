@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import { errorHandler } from './errorHandler';
-import { AppError, NotFoundError, ValidationError } from '../common/errors';
+import { NotFoundError, ValidationError } from '../common/errors';
 import { Prisma } from '../generated/prisma/client';
 
 describe('errorHandler middleware', () => {

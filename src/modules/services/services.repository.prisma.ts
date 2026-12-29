@@ -1,6 +1,7 @@
 import type { Service } from './services.schema';
 import type { ServiceRepository } from './services.repository';
 import { prisma } from '../../config/prisma';
+import { Prisma } from '../../generated/prisma/client';
 
 export class PrismaServiceRepository implements ServiceRepository {
   async findAll(): Promise<Service[]> {
@@ -63,8 +64,10 @@ export class PrismaServiceRepository implements ServiceRepository {
         duration: service.duration,
         description: service.description ?? undefined,
       };
-    } catch (error: any) {
-      if (error.code === 'P2025') return null;
+    } catch (error: unknown) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        return null;
+      }
       throw error;
     }
   }
@@ -73,8 +76,10 @@ export class PrismaServiceRepository implements ServiceRepository {
     try {
       await prisma.service.delete({ where: { id } });
       return true;
-    } catch (error: any) {
-      if (error.code === 'P2025') return false;
+    } catch (error: unknown) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        return false;
+      }
       throw error;
     }
   }

@@ -1,6 +1,7 @@
 import type { Appointment, AppointmentStatus } from './appointments.schema';
 import type { AppointmentRepository } from './appointments.repository';
 import { prisma } from '../../config/prisma';
+import { Prisma } from '../../generated/prisma/client';
 
 export class PrismaAppointmentRepository implements AppointmentRepository {
   async findOverlapping(
@@ -45,8 +46,10 @@ export class PrismaAppointmentRepository implements AppointmentRepository {
           ...(data.endTime !== undefined && { endTime: data.endTime }),
         },
       });
-    } catch (error: any) {
-      if (error.code === 'P2025') return null;
+    } catch (error: unknown) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        return null;
+      }
       throw error;
     }
   }

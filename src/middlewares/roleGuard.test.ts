@@ -1,7 +1,7 @@
 import type { Response, NextFunction } from 'express';
-import { roleGuard } from '../../roleGuard';
-import type { AuthRequest } from '../../authGuard';
-import { AppError } from '../../../common/errors';
+import { roleGuard } from './roleGuard';
+import type { AuthRequest } from './authGuard';
+import { AppError } from '../common/errors';
 
 describe('roleGuard middleware', () => {
   const res = {} as Response;

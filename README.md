@@ -12,6 +12,7 @@ This project is built using **Clean Architecture** principles, ensuring separati
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Jest](https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white)
 ![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
+![CI](https://github.com/RezaAriania/booking-api/actions/workflows/ci.yml/badge.svg)
 
 ---
 
