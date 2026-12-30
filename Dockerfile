@@ -22,7 +22,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY package*.json ./
-RUN npm ci --omit=dev
+
+RUN npm ci
+# RUN npm ci --omit=dev
 
 # Copy compiled code and generated Prisma client
 COPY --from=builder /app/dist ./dist
@@ -33,4 +35,4 @@ COPY --from=builder /app/tsconfig.json ./tsconfig.json
 
 EXPOSE 3000
 
-CMD ["node", "dist/server.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/server.js"]
