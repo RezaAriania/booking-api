@@ -42,6 +42,18 @@ app.use('/auth', authRouter);
 app.use('/services', servicesRouter);
 app.use('/appointments', appointmentsRouter);
 
+app.get('/', (_req, res) => {
+  res.json({
+    message: 'Booking API is running',
+    endpoints: {
+      health: '/health',
+      docs: '/api-docs',
+      auth: '/auth',
+      services: '/services',
+      appointments: '/appointments',
+    },
+  });
+});
 
 // Use the error handling middleware as lsat line of middleware stack to catch errors from previous middleware/routes
 app.use(errorHandler);
