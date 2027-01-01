@@ -12,7 +12,7 @@ This project is built using **Clean Architecture** principles, ensuring separati
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Jest](https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white)
 ![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
-[![CI](https://github.com/RezaAriania/booking-api/actions/workflows/ci.yml/badge.svg)](https://github.com/RezaAriania/booking-api/actions/workflows/ci.yml)
+[![CI](https://github.com/RezaAriania/booking-api/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RezaAriania/booking-api/actions/workflows/ci.yml)
 
 ---
 
@@ -99,6 +99,9 @@ graph TD
 * **Dockerized**: Multi-stage Dockerfile with healthcheck-aware startup order and automatic Prisma migrations on container start.
 
 * **Interactive API Documentation**: Swagger/OpenAPI 3.0 spec generated from JSDoc annotations in route files, served at `/api-docs` with JWT authorization persistence.
+
+* **Automated Deployment**: Main branch auto-deploys to Railway after CI passes, running Prisma migrations on container start with a `/health` healthcheck.
+
 
 
 ## ⚙️ Quick Start (Docker)
@@ -312,6 +315,12 @@ Every push and pull request targeting `main` runs the GitHub Actions pipeline:
 Workflow file: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 
 
+## 🌍 Live Demo
+
+- **API Base URL**: `https://booking-api-production-402e18c8.up.railway.app`
+- **Swagger UI**: `https://booking-api-production-402e18c8.up.railway.app/api-docs`
+- **Health Check**: `https://booking-api-production-402e18c8.up.railway.app/health`
+
 
 ## 🗺️ Roadmap
 
@@ -323,7 +332,7 @@ Workflow file: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 - [x] **Automated Testing**: Jest unit tests and Supertest integration tests.
 - [x] **Dockerization**:  Multi-stage Dockerfile, Docker Compose with healthcheck and automatic migrations.
 - [x] **API Documentation**: Swagger / OpenAPI integration at `/api-docs`.
-- [x] **CI/CD**: GitHub Actions pipeline for lint, typecheck, test (with PostgreSQL service), and build.
+- [x] **CI/CD**: GitHub Actions pipeline for lint, typecheck, test (with PostgreSQL), build, and automatic deployment to Railway.
 - [ ] **Expanded Coverage**: Tests for `services` module and `authGuard`.
 - [ ] **Staff / Resource Management**: Multi-provider scheduling support.
 - [ ] **Business Hours Module**: Configurable working hours per business.
